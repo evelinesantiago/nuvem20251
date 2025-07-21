@@ -1,8 +1,8 @@
 # 🎬 Gerenciador de Filmes - Cloud Application
 
 ## 👥 Integrantes da Dupla
-- **Nome do Integrante 1**: [Eveline Pereira Santiago - 514019]
-- **Nome do Integrante 2**: [Maria Gabrielle de Oliveira Peixoto - 514617]
+- **Nome do Integrante 1**: Eveline Pereira Santiago - 514019
+- **Nome do Integrante 2**: Maria Gabrielle de Oliveira Peixoto - 514617
 
 ## 📖 Descrição da Aplicação
 
