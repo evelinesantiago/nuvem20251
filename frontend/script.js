@@ -267,11 +267,15 @@ async function handleSubmit(e) {
         director: formData.get('director')
     };
     
+    // 1. Determina o método e a URL antes de qualquer coisa
+    const url = isEditing ? `${API_BASE_URL}/movies/${editingMovieId}` : `${API_BASE_URL}/movies`;
+    const method = isEditing ? 'PUT' : 'POST';
+    
+    // 2. Determina a mensagem de sucesso AGORA, enquanto o estado está correto
+    const successMessage = method === 'PUT' ? 'Filme atualizado com sucesso!' : 'Filme adicionado com sucesso!';
+
     try {
         showLoading(true);
-        
-        const url = isEditing ? `${API_BASE_URL}/movies/${editingMovieId}` : `${API_BASE_URL}/movies`;
-        const method = isEditing ? 'PUT' : 'POST';
         
         const response = await fetch(url, {
             method: method,
@@ -286,13 +290,10 @@ async function handleSubmit(e) {
             throw new Error(error.error || 'Erro ao salvar filme');
         }
         
+        // 3. Agora que a operação foi um sucesso, podemos executar as ações
         closeModal();
-        
-        // Determinar mensagem baseada no método HTTP usado APÓS fechar o modal
-        const successMessage = method === 'PUT' ? 'Filme atualizado com sucesso!' : 'Filme adicionado com sucesso!';
-        
-        await loadMovies(currentPage);
-        showSuccessMessage(successMessage);
+        await loadMovies(currentPage); // Recarrega os filmes para mostrar a nova adição/alteração
+        showSuccessMessage(successMessage); // Mostra a mensagem correta
         
     } catch (error) {
         console.error('Erro ao salvar filme:', error);

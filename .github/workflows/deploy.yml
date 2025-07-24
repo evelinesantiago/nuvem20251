@@ -1,5 +1,7 @@
-name: Deploy na AWS EC2
+# Nome do seu workflow, que aparecerá na aba "Actions" do GitHub
+name: Deploy do Projeto Nuvem na AWS EC2
 
+# Gatilho: Este workflow vai rodar sempre que houver um push na branch 'main'
 on:
   push:
     branches:
@@ -7,14 +9,16 @@ on:
 
 jobs:
   deploy:
-    name: Deploy
-    runs-on: ubuntu-latest
+    name: Deploy na EC2
+    runs-on: ubuntu-latest # O trabalho será executado em uma máquina virtual Linux fornecida pelo GitHub
 
     steps:
+    # Etapa 1: Pega o código mais recente do seu repositório
     - name: Checkout do Repositório
       uses: actions/checkout@v3
 
-    - name: Deploy na Instância EC2
+    # Etapa 2: Conecta no seu servidor EC2 via SSH e executa os comandos de implantação
+    - name: Deploy na Instância
       uses: appleboy/ssh-action@master
       with:
         host: ${{ secrets.AWS_EC2_HOST }}
@@ -24,16 +28,19 @@ jobs:
           # Navega para a pasta do projeto no servidor
           cd /home/ubuntu/nuvem20251
 
-          echo ">>> Puxando atualizações do repositório..."
+          echo ">>> [Deploy] Puxando atualizações do repositório Git..."
           git pull origin main
 
-          echo ">>> Instalando dependências do backend..."
-          # Ativa o ambiente virtual e instala os requisitos
+          echo ">>> [Deploy] Instalando dependências do backend..."
+          # Ativa o ambiente virtual para usar o pip correto
           source backend/venv/bin/activate
+          # Instala quaisquer novas bibliotecas que tenham sido adicionadas ao requirements.txt
           pip install -r backend/requirements.txt
+          # Desativa o ambiente virtual
+          deactivate
 
-          echo ">>> Reiniciando o serviço da aplicação..."
-          # Reinicia o serviço para aplicar o novo código
-          sudo systemctl restart meu-projeto
+          echo ">>> [Deploy] Reiniciando o serviço da aplicação..."
+          # Reinicia o serviço do systemd para que o Gunicorn recarregue o novo código
+          sudo systemctl restart nuvem20251.service
 
-          echo ">>> Implantação finalizada!"
+          echo ">>> [Deploy] Implantação finalizada com sucesso!"
