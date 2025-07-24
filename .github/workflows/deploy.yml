@@ -1,0 +1,39 @@
+name: Deploy na AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout do Repositório
+      uses: actions/checkout@v3
+
+    - name: Deploy na Instância EC2
+      uses: appleboy/ssh-action@master
+      with:
+        host: ${{ secrets.AWS_EC2_HOST }}
+        username: ${{ secrets.AWS_EC2_USER }}
+        key: ${{ secrets.AWS_SSH_PRIVATE_KEY }}
+        script: |
+          # Navega para a pasta do projeto no servidor
+          cd /home/ubuntu/nuvem20251
+
+          echo ">>> Puxando atualizações do repositório..."
+          git pull origin main
+
+          echo ">>> Instalando dependências do backend..."
+          # Ativa o ambiente virtual e instala os requisitos
+          source backend/venv/bin/activate
+          pip install -r backend/requirements.txt
+
+          echo ">>> Reiniciando o serviço da aplicação..."
+          # Reinicia o serviço para aplicar o novo código
+          sudo systemctl restart meu-projeto
+
+          echo ">>> Implantação finalizada!"

@@ -289,7 +289,7 @@ async function handleSubmit(e) {
         closeModal();
         
         // Determinar mensagem baseada no método HTTP usado APÓS fechar o modal
-        const successMessage = method === 'PUT' ? 'Filme atualizado com sucesso!' : 'Filme atualizado com sucesso!';
+        const successMessage = method === 'PUT' ? 'Filme atualizado com sucesso!' : 'Filme adicionado com sucesso!';
         
         await loadMovies(currentPage);
         showSuccessMessage(successMessage);
